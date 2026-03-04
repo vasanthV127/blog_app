@@ -12,6 +12,7 @@ from .permissions import IsOwnerOrReadOnly
 # Auth
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
+    permission_classes = [AllowAny]
 
 # Posts
 class PostListCreate(generics.ListCreateAPIView):
