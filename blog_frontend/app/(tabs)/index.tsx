@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useFonts } from 'expo-font';
 import {
   View, Text, FlatList, TouchableOpacity,
   StyleSheet, Image, ActivityIndicator,
@@ -36,19 +37,19 @@ function PostCard({ post, onPress, onLike, onBookmark }: any) {
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
       {imageUri && <Image source={imageUri} style={styles.cardImage} />}
       <View style={styles.cardBody}>
-        <Text style={styles.category}>ARTICLE</Text>
-        <Text style={styles.cardTitle} numberOfLines={2}>{post.title}</Text>
+        <Text style={[styles.category, { fontFamily: 'Inter-SemiBold' }]}>ARTICLE</Text>
+        <Text style={[styles.cardTitle, { fontFamily: 'Lora-Regular' }]} numberOfLines={2}>{post.title}</Text>
 
         {/* Author row */}
         <View style={styles.authorRow}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
+            <Text style={[styles.avatarText, { fontFamily: 'Inter-SemiBold' }]}>
               {(post.author_name || 'U')[0].toUpperCase()}
             </Text>
           </View>
-          <Text style={styles.authorName}>{post.author_name || 'Unknown'}</Text>
+          <Text style={[styles.authorName, { fontFamily: 'Inter-SemiBold' }]}>{post.author_name || 'Unknown'}</Text>
           <Text style={styles.dot}>·</Text>
-          <Text style={styles.time}>{timeAgo(post.created_at)}</Text>
+          <Text style={[styles.time, { fontFamily: 'Inter-Regular' }]}>{timeAgo(post.created_at)}</Text>
         </View>
 
         {/* Action row */}
@@ -60,13 +61,13 @@ function PostCard({ post, onPress, onLike, onBookmark }: any) {
               size={18}
               color={post.is_liked ? COLORS.red : COLORS.gray}
             />
-            <Text style={styles.actionText}>{post.likes_count ?? 0}</Text>
+            <Text style={[styles.actionText, { fontFamily: 'Inter-Regular' }]}>{post.likes_count ?? 0}</Text>
           </TouchableOpacity>
 
           {/* Comments (navigate to post detail) */}
           <TouchableOpacity style={styles.actionBtn} onPress={onPress}>
             <Ionicons name="chatbubble-outline" size={18} color={COLORS.gray} />
-            <Text style={styles.actionText}>{post.comments_count ?? 0}</Text>
+            <Text style={[styles.actionText, { fontFamily: 'Inter-Regular' }]}>{post.comments_count ?? 0}</Text>
           </TouchableOpacity>
 
           {/* Bookmark — filled when saved */}
@@ -90,6 +91,22 @@ export default function HomeScreen() {
   const [activeTab,  setActiveTab]  = useState('For You');
   const [loading,    setLoading]    = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  const [fontsLoaded] = useFonts({
+    'Montserrat-Bold':    require('../../assets/fonts/Montserrat-Bold.ttf'),
+    'Montserrat-SemiBold': require('../../assets/fonts/Montserrat-SemiBold.ttf'),
+    'Lora-Regular':       require('../../assets/fonts/Lora-Regular.ttf'),
+    'Inter-Regular':      require('../../assets/fonts/Inter-Regular.ttf'),
+    'Inter-SemiBold':     require('../../assets/fonts/Inter-SemiBold.ttf'),
+  });
+
+  if (!fontsLoaded) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
 
   async function fetchPosts() {
     try {
@@ -152,31 +169,33 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Image source={LOGO} style={styles.logoImg} resizeMode="contain" />
-        <Text style={styles.headerTitle}>WriteHub</Text>
+        <Text style={[styles.headerTitle, { fontFamily: 'Montserrat-Bold' }]}>WriteHub</Text>
         <TouchableOpacity onPress={logoutUser} style={styles.logoutBtn}>
           <Ionicons name="log-out-outline" size={22} color={COLORS.gray} />
         </TouchableOpacity>
       </View>
 
       {/* Category chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.tabList}
-        style={styles.tabScroll}
-      >
-        {CATEGORIES.map(item => (
-          <TouchableOpacity
-            key={item}
-            style={[styles.tabChip, activeTab === item && styles.activeChip]}
-            onPress={() => setActiveTab(item)}
+        <View style={styles.chipRow}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipList}
+            style={styles.chipScroll}
           >
-            <Text style={[styles.tabText, activeTab === item && styles.activeTabText]}>
-              {item}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+            {CATEGORIES.map(item => (
+              <TouchableOpacity
+                key={item}
+                style={[styles.chip, activeTab === item && styles.chipActive]}
+                onPress={() => setActiveTab(item)}
+              >
+                <Text style={[styles.chipText, activeTab === item && styles.chipTextActive]}>
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
 
       {/* Posts */}
       {loading ? (
@@ -215,20 +234,40 @@ const styles = StyleSheet.create({
   safe:          { flex: 1, backgroundColor: COLORS.white },
   header:        { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
   logoImg:       { width: 38, height: 38 },
-  headerTitle:   { flex: 1, fontSize: 22, fontWeight: '700', color: COLORS.black, marginLeft: 8 },
+  headerTitle:   { flex: 1, fontSize: 22, fontWeight: '700', color: COLORS.black, marginLeft: 8, fontFamily: 'Montserrat-Bold' },
   logoutBtn:     { padding: 6 },
-  tabScroll:      { marginBottom: 4 },
-  tabList:       { paddingHorizontal: 16, paddingVertical: 8 },
-  tabChip:       { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#EDEDEE', marginRight: 8 },
-  activeChip:    { backgroundColor: COLORS.black },
-  tabText:       { fontSize: 13, fontWeight: '600', color: COLORS.gray},
-  activeTabText: { color: COLORS.white },
+  chipRow:      { marginBottom: 8, alignItems: 'center', justifyContent: 'center' },
+  chipScroll:   { },
+  chipList:     { paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', gap: 0 },
+  chip:         {
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 22,
+    backgroundColor: '#F5F5F7',
+    marginRight: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chipActive:   {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowOpacity: 0.18,
+  },
+  chipText:     { fontSize: 14, fontWeight: '600', color: COLORS.gray, fontFamily: 'Inter-SemiBold' },
+  chipTextActive: { color: COLORS.white, fontFamily: 'Inter-SemiBold' },
   list:          { paddingHorizontal: 16, paddingBottom: 16 },
   card:          { backgroundColor: COLORS.white, borderRadius: 16, marginBottom: 20, shadowColor: '#000', shadowOpacity: 0.07, shadowOffset: { width: 0, height: 2 }, shadowRadius: 8, elevation: 3 },
   cardImage:     { width: '100%', height: 180, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: COLORS.border },
   cardBody:      { padding: 14 },
   category:      { fontSize: 11, fontWeight: '700', color: COLORS.primary, letterSpacing: 0.5, marginBottom: 4 },
-  cardTitle:     { fontSize: 17, fontWeight: '700', color: COLORS.black, lineHeight: 22, marginBottom: 10 },
+  cardTitle:     { fontSize: 17, color: COLORS.black, lineHeight: 22, marginBottom: 10, fontFamily: 'Lora-Regular' },
   authorRow:     { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   avatar:        { width: 26, height: 26, borderRadius: 13, backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center', marginRight: 6 },
   avatarText:    { fontSize: 12, fontWeight: '700', color: COLORS.white },
@@ -239,5 +278,5 @@ const styles = StyleSheet.create({
   actionBtn:     { flexDirection: 'row', alignItems: 'center', gap: 4 },
   actionText:    { fontSize: 13, color: COLORS.gray },
   center:        { flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 60 },
-  emptyText:     { color: COLORS.gray, fontSize: 15 },
+  emptyText:     { color: COLORS.gray, fontSize: 15, fontFamily: 'Inter-Regular' },
 });
