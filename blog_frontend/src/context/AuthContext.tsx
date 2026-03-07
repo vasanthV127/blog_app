@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { getSavedUsername, logout as apiLogout } from '../api/auth';
+import { validateSession, logout as apiLogout } from '../api/auth';
+import { setOnAuthFailure } from '../api/authEvents';
 
 interface AuthContextType {
   user: string | null;
@@ -16,9 +17,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser]       = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // On app start, check if user was previously logged in
+  // Register the global auth-failure handler so the 401 interceptor in client.ts
+  // can clear user state and redirect the app back to the login screen.
   useEffect(() => {
-    getSavedUsername().then(savedUser => {
+    setOnAuthFailure(() => setUser(null));
+  }, []);
+
+  // On app start: validate existing tokens (silently refresh if access token gone)
+  useEffect(() => {
+    validateSession().then(savedUser => {
       if (savedUser) setUser(savedUser);
       setLoading(false);
     });

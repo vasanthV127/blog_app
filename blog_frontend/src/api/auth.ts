@@ -26,3 +26,34 @@ export async function logout() {
 export async function getSavedUsername(): Promise<string | null> {
   return AsyncStorage.getItem('username');
 }
+
+// Silently exchange the refresh token for a new access token
+export async function refreshAccessToken(): Promise<string | null> {
+  const refresh = await AsyncStorage.getItem('refresh');
+  if (!refresh) return null;
+  try {
+    const res = await axios.post(BASE_URL + '/token/refresh/', { refresh });
+    await AsyncStorage.setItem('token', res.data.access);
+    return res.data.access;
+  } catch {
+    // Refresh token is also expired - wipe everything
+    await AsyncStorage.multiRemove(['token', 'refresh', 'username']);
+    return null;
+  }
+}
+
+// Called on app start: validates tokens and refreshes the access token if needed.
+// Returns the username if the session is (or can be made) valid, null otherwise.
+export async function validateSession(): Promise<string | null> {
+  const [[, username], [, token], [, refresh]] =
+    await AsyncStorage.multiGet(['username', 'token', 'refresh']);
+
+  if (!username) return null;      // never logged in
+  if (token)    return username;   // access token present, good to go
+  if (refresh) {
+    // Access token gone but refresh token exists - silently get a new one
+    const newToken = await refreshAccessToken();
+    return newToken ? username : null;
+  }
+  return null;                     // all tokens gone, must log in again
+}
