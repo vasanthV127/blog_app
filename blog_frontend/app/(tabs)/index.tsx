@@ -153,7 +153,7 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Image source={LOGO} style={styles.logoImg} resizeMode="contain" />
-        <Text style={[styles.headerTitle, { fontFamily: 'Montserrat-Bold' }]}>WriteHub</Text>
+        <Text style={[styles.headerTitle, { fontFamily: 'Inter-SemiBold' }]}>WriteHub</Text>
         <TouchableOpacity onPress={logoutUser} style={styles.logoutBtn}>
           <Ionicons name="log-out-outline" size={22} color={COLORS.gray} />
         </TouchableOpacity>
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   safe:          { flex: 1, backgroundColor: COLORS.white },
   header:        { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
   logoImg:       { width: 38, height: 38 },
-  headerTitle:   { flex: 1, fontSize: 22, fontWeight: '700', color: COLORS.black, marginLeft: 8, fontFamily: 'Montserrat-Bold' },
+  headerTitle:   { flex: 1, fontSize: 22, color: COLORS.black, marginLeft: 8, fontFamily: 'Inter-SemiBold' },
   logoutBtn:     { padding: 6 },
   chipRow:      { marginBottom: 8, alignItems: 'center', justifyContent: 'center' },
   chipScroll:   { },
