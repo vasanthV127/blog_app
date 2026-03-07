@@ -6,7 +6,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-change-me-in-production'
 DEBUG = True
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.0.196']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -70,10 +70,8 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
 }
 
-# CORS for React (localhost:3000)
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-]
+# CORS – allow all origins in development (Expo Go on physical device)
+CORS_ALLOW_ALL_ORIGINS = True
 
 TEMPLATES = [{
     'BACKEND': 'django.template.backends.django.DjangoTemplates',

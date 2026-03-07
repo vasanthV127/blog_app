@@ -37,3 +37,13 @@ export async function createPost(formData: FormData) {
   });
   return res.data;
 }
+
+// ── Update post (PATCH — title + content only) ────────────────────────────────
+export const updatePost = (id: number | string, data: { title: string; content: string }) =>
+  apiRequest('PATCH', `/posts/${id}/`, data);
+
+// ── Delete post ───────────────────────────────────────────────────────────────
+export const deletePost = (id: number | string) => apiRequest('DELETE', `/posts/${id}/`);
+
+// ── Update my profile (bio) ───────────────────────────────────────────────────
+export const updateProfile = (data: { bio: string }) => apiRequest('PATCH', '/me/', data);

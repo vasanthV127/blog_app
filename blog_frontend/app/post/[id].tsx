@@ -5,7 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { getPost, likePost, bookmarkPost, getComments, addComment, followUser } from '../../src/api/posts';
+import { getPost, likePost, bookmarkPost, getComments, addComment, followUser, deletePost } from '../../src/api/posts';
 import { MEDIA_URL } from '../../src/api/client';
 import { useAuth } from '../../src/context/AuthContext';
 import COLORS from '../../src/constants/colors';
@@ -89,6 +89,36 @@ export default function PostDetailScreen() {
     } catch (_) {}
   }
 
+  function handleMoreOptions() {
+    Alert.alert('Post Options', undefined, [
+      {
+        text: 'Edit Post',
+        onPress: () => router.push(`/post/edit/${id}`),
+      },
+      {
+        text: 'Delete Post',
+        style: 'destructive',
+        onPress: () =>
+          Alert.alert('Delete Post', 'Are you sure you want to delete this post?', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Delete',
+              style: 'destructive',
+              onPress: async () => {
+                try {
+                  await deletePost(id);
+                  router.back();
+                } catch {
+                  Alert.alert('Error', 'Could not delete post.');
+                }
+              },
+            },
+          ]),
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }
+
   async function handleComment() {
     if (!newComment.trim()) return;
     setSending(true);
@@ -143,6 +173,11 @@ export default function PostDetailScreen() {
                 color={liked ? COLORS.red : COLORS.black}
               />
             </TouchableOpacity>
+            {isAuthor && (
+              <TouchableOpacity onPress={handleMoreOptions} style={styles.iconBtn}>
+                <Ionicons name="ellipsis-vertical" size={22} color={COLORS.black} />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
 

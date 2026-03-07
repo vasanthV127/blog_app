@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, FlatList, TouchableOpacity, StyleSheet, Image, ActivityIndicator, Alert, RefreshControl,
+  View, Text, FlatList, TouchableOpacity, StyleSheet, Image, ActivityIndicator, Alert, RefreshControl, Modal, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { getPosts, getMyProfile, getMyLikedPosts, getMyBookmarks } from '../../src/api/posts';
+import { getPosts, getMyProfile, getMyLikedPosts, getMyBookmarks, updateProfile } from '../../src/api/posts';
 import { useAuth } from '../../src/context/AuthContext';
 import { MEDIA_URL } from '../../src/api/client';
 import COLORS from '../../src/constants/colors';
@@ -52,6 +52,9 @@ export default function ProfileScreen() {
   const [activeTab,  setActiveTab]  = useState('Posts');
   const [loading,    setLoading]    = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [editVisible, setEditVisible] = useState(false);
+  const [editBio,     setEditBio]     = useState('');
+  const [savingBio,   setSavingBio]   = useState(false);
 
   async function fetchAll() {
     try {
@@ -79,6 +82,19 @@ export default function ProfileScreen() {
 
   const onRefresh = useCallback(() => { setRefreshing(true); fetchAll(); }, []);
 
+  async function handleSaveBio() {
+    setSavingBio(true);
+    try {
+      const updated = await updateProfile({ bio: editBio });
+      setProfile((prev: any) => ({ ...prev, bio: updated.bio }));
+      setEditVisible(false);
+    } catch {
+      Alert.alert('Error', 'Could not update profile.');
+    } finally {
+      setSavingBio(false);
+    }
+  }
+
   const displayPosts = activeTab === 'Posts' ? myPosts
                      : activeTab === 'Liked'  ? likedPosts
                      : savedPosts;
@@ -87,6 +103,45 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      {/* Edit Profile Modal */}
+      <Modal
+        visible={editVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setEditVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Edit Profile</Text>
+            <Text style={styles.modalLabel}>Bio</Text>
+            <TextInput
+              style={styles.modalInput}
+              value={editBio}
+              onChangeText={setEditBio}
+              placeholder="Tell something about yourself..."
+              placeholderTextColor={COLORS.lightGray}
+              multiline
+              textAlignVertical="top"
+              autoFocus
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity onPress={() => setEditVisible(false)} style={styles.cancelBtn}>
+                <Text style={styles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleSaveBio}
+                disabled={savingBio}
+                style={[styles.saveBtn, savingBio && { opacity: 0.6 }]}
+              >
+                {savingBio
+                  ? <ActivityIndicator color={COLORS.white} size="small" />
+                  : <Text style={styles.saveText}>Save</Text>
+                }
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       <FlatList
         data={displayPosts}
         keyExtractor={item => String(item.id)}
@@ -150,7 +205,10 @@ export default function ProfileScreen() {
               </View>
 
               <View style={styles.actionRow}>
-                <TouchableOpacity style={styles.editBtn}>
+                <TouchableOpacity
+                  style={styles.editBtn}
+                  onPress={() => { setEditBio(profile?.bio ?? ''); setEditVisible(true); }}
+                >
                   <Ionicons name="pencil-outline" size={16} color={COLORS.black} />
                   <Text style={styles.editText}>Edit Profile</Text>
                 </TouchableOpacity>
@@ -214,4 +272,15 @@ const styles = StyleSheet.create({
   miniTime:       { fontSize: 11, color: COLORS.lightGray, marginLeft: 'auto' },
   center:         { paddingTop: 40, alignItems: 'center', paddingHorizontal: 40 },
   emptyText:      { textAlign: 'center', color: COLORS.gray, fontSize: 14, lineHeight: 20 },
+  // Edit Profile Modal
+  modalOverlay:   { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  modalCard:      { backgroundColor: COLORS.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36 },
+  modalTitle:     { fontSize: 18, fontWeight: '700', color: COLORS.black, marginBottom: 16 },
+  modalLabel:     { fontSize: 13, fontWeight: '600', color: COLORS.gray, marginBottom: 6 },
+  modalInput:     { borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: COLORS.black, minHeight: 100 },
+  modalActions:   { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, marginTop: 16 },
+  cancelBtn:      { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, borderWidth: 1, borderColor: COLORS.border },
+  cancelText:     { fontSize: 14, fontWeight: '600', color: COLORS.black },
+  saveBtn:        { backgroundColor: COLORS.primary, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20 },
+  saveText:       { fontSize: 14, fontWeight: '700', color: COLORS.white },
 });
