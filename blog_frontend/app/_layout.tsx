@@ -38,7 +38,6 @@ export default function RootLayout() {
     RNStatusBar.setHidden(true, 'none');
     if (Platform.OS === 'android') {
       NavigationBar.setVisibilityAsync('hidden');
-      NavigationBar.setBehaviorAsync('inset-swipe');
     }
   }, []);
 

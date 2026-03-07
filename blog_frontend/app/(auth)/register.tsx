@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, Alert, ActivityIndicator, ScrollView,
+  StyleSheet, Alert, ActivityIndicator, ScrollView, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -52,12 +52,10 @@ export default function RegisterScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
 
         {/* Logo */}
-        <View style={styles.logoBox}>
-          <Text style={styles.logoIcon}>⚡</Text>
-        </View>
+        <Image source={require('../../assets/images/logo.png')} style={styles.logo} resizeMode="contain" />
 
         <Text style={styles.title}>Create account</Text>
-        <Text style={styles.subtitle}>Join the Scribe community today</Text>
+        <Text style={styles.subtitle}>Join the WriteHub community today</Text>
 
         <Text style={styles.label}>Username *</Text>
         <TextInput
@@ -138,8 +136,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   safe:        { flex: 1, backgroundColor: COLORS.white },
   container:   { flexGrow: 1, paddingHorizontal: 24, paddingTop: 40, paddingBottom: 32 },
-  logoBox:     { width: 72, height: 72, borderRadius: 20, backgroundColor: COLORS.black, justifyContent: 'center', alignItems: 'center', alignSelf: 'center', marginBottom: 24 },
-  logoIcon:    { fontSize: 32 },
+  logo:        { width: 90, height: 90, alignSelf: 'center', marginBottom: 16 },
   title:       { fontSize: 28, fontWeight: '700', color: COLORS.black, textAlign: 'center', marginBottom: 6 },
   subtitle:    { fontSize: 14, color: COLORS.gray, textAlign: 'center', marginBottom: 28 },
   label:       { fontSize: 13, fontWeight: '600', color: COLORS.black, marginBottom: 6, marginTop: 2 },

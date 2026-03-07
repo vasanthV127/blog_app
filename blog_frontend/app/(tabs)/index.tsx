@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity,
   StyleSheet, Image, ActivityIndicator,
-  Alert, RefreshControl,
+  Alert, RefreshControl, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -11,6 +11,8 @@ import { getPosts, likePost, bookmarkPost } from '../../src/api/posts';
 import { MEDIA_URL } from '../../src/api/client';
 import { useAuth } from '../../src/context/AuthContext';
 import COLORS from '../../src/constants/colors';
+
+const LOGO = require('../../assets/images/logo.png');
 
 const CATEGORIES = ['For You', 'Trending', 'Technology', 'Design', 'Science'];
 
@@ -149,24 +151,23 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.logoBox}>
-          <Text style={styles.logoIcon}>⚡</Text>
-        </View>
-        <Text style={styles.headerTitle}>Discover</Text>
+        <Image source={LOGO} style={styles.logoImg} resizeMode="contain" />
+        <Text style={styles.headerTitle}>WriteHub</Text>
         <TouchableOpacity onPress={logoutUser} style={styles.logoutBtn}>
           <Ionicons name="log-out-outline" size={22} color={COLORS.gray} />
         </TouchableOpacity>
       </View>
 
       {/* Category chips */}
-      <FlatList
+      <ScrollView
         horizontal
-        data={CATEGORIES}
-        keyExtractor={item => item}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.tabList}
-        renderItem={({ item }) => (
+        style={styles.tabScroll}
+      >
+        {CATEGORIES.map(item => (
           <TouchableOpacity
+            key={item}
             style={[styles.tabChip, activeTab === item && styles.activeChip]}
             onPress={() => setActiveTab(item)}
           >
@@ -174,8 +175,8 @@ export default function HomeScreen() {
               {item}
             </Text>
           </TouchableOpacity>
-        )}
-      />
+        ))}
+      </ScrollView>
 
       {/* Posts */}
       {loading ? (
@@ -213,14 +214,14 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safe:          { flex: 1, backgroundColor: COLORS.white },
   header:        { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
-  logoBox:       { width: 36, height: 36, borderRadius: 10, backgroundColor: COLORS.black, justifyContent: 'center', alignItems: 'center' },
-  logoIcon:      { fontSize: 18 },
-  headerTitle:   { flex: 1, fontSize: 22, fontWeight: '700', color: COLORS.black, marginLeft: 10 },
+  logoImg:       { width: 38, height: 38 },
+  headerTitle:   { flex: 1, fontSize: 22, fontWeight: '700', color: COLORS.black, marginLeft: 8 },
   logoutBtn:     { padding: 6 },
-  tabList:       { paddingHorizontal: 16, paddingBottom: 12 },
+  tabScroll:      { marginBottom: 4 },
+  tabList:       { paddingHorizontal: 16, paddingVertical: 8 },
   tabChip:       { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#EDEDEE', marginRight: 8 },
   activeChip:    { backgroundColor: COLORS.black },
-  tabText:       { fontSize: 13, fontWeight: '600', color: COLORS.gray },
+  tabText:       { fontSize: 13, fontWeight: '600', color: COLORS.gray},
   activeTabText: { color: COLORS.white },
   list:          { paddingHorizontal: 16, paddingBottom: 16 },
   card:          { backgroundColor: COLORS.white, borderRadius: 16, marginBottom: 20, shadowColor: '#000', shadowOpacity: 0.07, shadowOffset: { width: 0, height: 2 }, shadowRadius: 8, elevation: 3 },
