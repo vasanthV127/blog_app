@@ -51,7 +51,7 @@ WriteHub backend is a Django REST API powering the WriteHub blogging platform. I
 
 ## Authors
 
-- Vasanth V (vasanthV127)
+- Vasanthakumar V (vasanthV127)
 
 ---
 For issues or questions, open an issue or contact the maintainer.
