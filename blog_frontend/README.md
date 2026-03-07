@@ -1,50 +1,67 @@
-# Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# WriteHub Frontend
 
-## Get started
+WriteHub is a modern blogging platform built with Expo and React Native. This frontend app connects to a Django REST backend and provides a beautiful, fast, and secure experience for writers and readers.
 
-1. Install dependencies
+## Features
 
+- User authentication (login, register, JWT, auto-login, token refresh)
+- Home feed with category chips and trending posts
+- Create, edit, and view articles with images
+- Like, bookmark, and comment on posts
+- Profile screen with user info, bio, and post history
+- Notifications for likes, comments, follows, bookmarks
+- Search for users and blogs
+- Responsive UI with custom fonts (Montserrat, Inter)
+- Safe area and navigation bar handling for modern devices
+- Protected routes and robust session management
+- WriteHub branding and custom logo
+
+## Tech Stack
+
+- Expo SDK 54
+- React Native 0.81.5
+- React 19.1.0
+- expo-router for navigation
+- Django 4.2.9 backend (see blog_backend)
+- SimpleJWT for authentication
+- Axios for API requests
+
+## Setup
+
+1. Install dependencies:
    ```bash
    npm install
    ```
-
-2. Start the app
-
+2. Start the app:
    ```bash
    npx expo start
    ```
+3. Make sure your backend is running and update the IP in `src/api/client.ts` if needed.
 
-In the output, you'll find options to open the app in a
+## Recent Improvements
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Fixed duplicate export and bundling errors
+- Improved login flow and session handling
+- Moved font loading to root layout for consistent typography
+- Updated UI to use Montserrat and Inter fonts for a clean look
+- Fixed safe area and navigation bar issues on Android
+- Improved chip layout and category selection
+- Added WriteHub branding and custom logo
+- Fixed protected routes, auto-login, and token refresh
+- Fixed login stuck bug and registration redirect
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Folder Structure
 
-## Get a fresh project
+- `app/` — All screens and navigation
+- `src/api/` — API clients and auth logic
+- `src/context/` — Auth state and session management
+- `assets/fonts/` — Custom font files
+- `assets/images/` — Logo and images
 
-When you're ready, run:
+## Authors
 
-```bash
-npm run reset-project
-```
+- Vasanthakumar V (vasanthV127)
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+For any issues or questions, please open an issue or contact the maintainer.
