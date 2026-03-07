@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useFonts } from 'expo-font';
 import {
   View, Text, FlatList, TouchableOpacity,
   StyleSheet, Image, ActivityIndicator,
@@ -38,7 +37,7 @@ function PostCard({ post, onPress, onLike, onBookmark }: any) {
       {imageUri && <Image source={imageUri} style={styles.cardImage} />}
       <View style={styles.cardBody}>
         <Text style={[styles.category, { fontFamily: 'Inter-SemiBold' }]}>ARTICLE</Text>
-        <Text style={[styles.cardTitle, { fontFamily: 'Lora-Regular' }]} numberOfLines={2}>{post.title}</Text>
+        <Text style={styles.cardTitle} numberOfLines={2}>{post.title}</Text>
 
         {/* Author row */}
         <View style={styles.authorRow}>
@@ -92,22 +91,6 @@ export default function HomeScreen() {
   const [loading,    setLoading]    = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const [fontsLoaded] = useFonts({
-    'Montserrat-Bold':    require('../../assets/fonts/Montserrat-Bold.ttf'),
-    'Montserrat-SemiBold': require('../../assets/fonts/Montserrat-SemiBold.ttf'),
-    'Lora-Regular':       require('../../assets/fonts/Lora-Regular.ttf'),
-    'Inter-Regular':      require('../../assets/fonts/Inter-Regular.ttf'),
-    'Inter-SemiBold':     require('../../assets/fonts/Inter-SemiBold.ttf'),
-  });
-
-  if (!fontsLoaded) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-      </View>
-    );
-  }
-
   async function fetchPosts() {
     try {
       const data = await getPosts();
@@ -120,6 +103,7 @@ export default function HomeScreen() {
     }
   }
 
+  // All hooks MUST be called before any early return
   useEffect(() => { fetchPosts(); }, []);
 
   const onRefresh = useCallback(() => { setRefreshing(true); fetchPosts(); }, []);
@@ -267,7 +251,7 @@ const styles = StyleSheet.create({
   cardImage:     { width: '100%', height: 180, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: COLORS.border },
   cardBody:      { padding: 14 },
   category:      { fontSize: 11, fontWeight: '700', color: COLORS.primary, letterSpacing: 0.5, marginBottom: 4 },
-  cardTitle:     { fontSize: 17, color: COLORS.black, lineHeight: 22, marginBottom: 10, fontFamily: 'Lora-Regular' },
+  cardTitle:     { fontSize: 17, fontWeight: '600', color: COLORS.black, lineHeight: 24, marginBottom: 10, fontFamily: 'Inter-SemiBold' },
   authorRow:     { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   avatar:        { width: 26, height: 26, borderRadius: 13, backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center', marginRight: 6 },
   avatarText:    { fontSize: 12, fontWeight: '700', color: COLORS.white },

@@ -25,10 +25,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // On app start: validate existing tokens (silently refresh if access token gone)
   useEffect(() => {
-    validateSession().then(savedUser => {
-      if (savedUser) setUser(savedUser);
-      setLoading(false);
-    });
+    validateSession()
+      .then(savedUser => { if (savedUser) setUser(savedUser); })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   function loginUser(username: string) {

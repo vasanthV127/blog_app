@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
+import { View, ActivityIndicator, Platform, StatusBar as RNStatusBar } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
-import { Platform, StatusBar as RNStatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 
@@ -32,14 +33,27 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  // Hide the Android navigation bar (back/home/recent buttons) on app start
+  const [fontsLoaded] = useFonts({
+    'Montserrat-Bold':     require('../assets/fonts/Montserrat-Bold.ttf'),
+    'Montserrat-SemiBold': require('../assets/fonts/Montserrat-SemiBold.ttf'),
+    'Inter-Regular':       require('../assets/fonts/Inter-Regular.ttf'),
+    'Inter-SemiBold':      require('../assets/fonts/Inter-SemiBold.ttf'),
+  });
+
   useEffect(() => {
-    // Hide status bar on all platforms
     RNStatusBar.setHidden(true, 'none');
     if (Platform.OS === 'android') {
       NavigationBar.setVisibilityAsync('hidden');
     }
   }, []);
+
+  if (!fontsLoaded) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
+        <ActivityIndicator size="large" color="#6C63FF" />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaProvider>
